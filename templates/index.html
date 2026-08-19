@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignSpeak AI — A conversation with two voices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__brand">
+    <span class="nav__mark" aria-hidden="true"></span>
+    SignSpeak <span>AI</span>
+  </div>
+  <div class="nav__links">
+    <a href="#app">Live demo</a>
+    <a href="#architecture">How it works</a>
+    <span class="nav__status" id="modelStatus">checking model…</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero__bridge" aria-hidden="true">
+    <svg class="hand-rig" viewBox="0 0 220 220" fill="none">
+      <g id="handDots" stroke="#9B7BFF" stroke-width="2" opacity="0.9"></g>
+    </svg>
+
+    <svg class="bridge-line" viewBox="0 0 400 40" preserveAspectRatio="none">
+      <path d="M0,20 C100,5 300,35 400,20" stroke="url(#bridgeGrad)" stroke-width="2" fill="none"/>
+      <defs>
+        <linearGradient id="bridgeGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#9B7BFF"/>
+          <stop offset="100%" stop-color="#35E0C4"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <div class="waveform" id="waveform" aria-hidden="true"></div>
+  </div>
+
+  <p class="hero__eyebrow">Bidirectional sign-language communication</p>
+  <h1 class="hero__title">Two hands.<br>One conversation.</h1>
+  <p class="hero__sub">
+    SignSpeak AI reads a signed gesture and speaks it aloud, and turns spoken or
+    typed words back into sign — a complete visual reply, not a one-way translation.
+  </p>
+  <div class="hero__ctas">
+    <a href="#app" data-tab-target="sign2voice" class="btn btn--primary">Try Sign → Voice</a>
+    <a href="#app" data-tab-target="voice2sign" class="btn btn--ghost">Try Voice → Sign</a>
+  </div>
+</header>
+
+<main id="app" class="app">
+
+  <div class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="sign2voice" role="tab">Sign → Text &amp; Audio</button>
+    <button class="tab" data-tab="voice2sign" role="tab">Voice / Text → Sign</button>
+  </div>
+
+  <!-- ===================== SIGN -> TEXT & AUDIO ===================== -->
+  <section class="panel is-active" id="panel-sign2voice">
+    <div class="panel__grid">
+
+      <div class="camera-card">
+        <div class="camera-stage">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="camera-badge" id="cameraBadge">camera off</div>
+        </div>
+        <div class="camera-controls">
+          <button id="camBtn" class="btn btn--primary btn--full">Start camera</button>
+          <label class="toggle">
+            <input type="checkbox" id="speakToggle" checked>
+            <span>Speak predictions aloud</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="readout-card">
+        <p class="readout-card__label">Recognised sign</p>
+        <div class="readout-card__value" id="predictionValue">—</div>
+        <p class="readout-card__source" id="predictionSource"></p>
+
+        <p class="readout-card__label" style="margin-top:28px;">Transcript</p>
+        <div class="transcript" id="transcript">
+          <p class="transcript__hint">Signs you make will appear here as they're recognised.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== VOICE / TEXT -> SIGN ===================== -->
+  <section class="panel" id="panel-voice2sign">
+    <div class="panel__grid panel__grid--reverse">
+
+      <div class="sign-stage-card">
+        <div class="sign-stage">
+          <img id="signCardImg" alt="Sign card" />
+          <p class="sign-stage__empty" id="signStageEmpty">Your sign sequence will play here</p>
+        </div>
+        <div class="token-track" id="tokenTrack"></div>
+      </div>
+
+      <div class="input-card">
+        <p class="readout-card__label">Type a message</p>
+        <textarea id="textInput" placeholder="e.g. HELLO, do you need help?" rows="3"></textarea>
+
+        <div class="input-card__row">
+          <button id="playTextBtn" class="btn btn--primary">Play as sign</button>
+          <button id="micBtn" class="btn btn--ghost">🎤 Speak instead</button>
+        </div>
+
+        <p class="input-card__note" id="voiceNote"></p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<section class="architecture" id="architecture">
+  <h2>System architecture</h2>
+  <div class="arch-strip">
+    <div class="arch-step">
+      <span class="arch-step__num">01</span>
+      <h3>Input layer</h3>
+      <p>Camera reads hand gestures. Microphone (or keyboard) captures spoken or typed language.</p>
+    </div>
+    <div class="arch-step">
+      <span class="arch-step__num">02</span>
+      <h3>Processing layer</h3>
+      <p>MediaPipe hand-landmark detection feeds a trained classifier; a text/sign mapping engine handles the reverse direction.</p>
+    </div>
+    <div class="arch-step">
+      <span class="arch-step__num">03</span>
+      <h3>Output layer</h3>
+      <p>Text on screen, natural voice output, and a visual sign-card reply — the complete two-way loop.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>SignSpeak AI — prototype build. Sign cards shown here are auto-generated placeholders until real sign-language imagery is added to <code>assets/sign_images/</code>.</p>
+</footer>
+
+<script>window.__MODEL_LABELS__ = {{ labels | tojson }};</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

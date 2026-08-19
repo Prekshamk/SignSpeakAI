@@ -1,0 +1,28 @@
+# Core
+mediapipe>=0.10.9
+opencv-python>=4.8.0
+numpy>=1.26.0
+scikit-learn>=1.3.0
+joblib>=1.3.0
+Pillow>=10.0.0
+Flask>=3.0.0
+
+# Only needed for the CLI voice input (input_to_sign.py) and CLI
+# text-to-speech (predict_sign.py / final_system.py) scripts.
+# The web app (app.py) uses the browser's built-in microphone and
+# speech-synthesis APIs instead, so these two are optional if you're
+# only running the web frontend.
+pyttsx3>=2.90
+SpeechRecognition>=3.10.0
+
+# PyAudio (needed by SpeechRecognition's microphone input) is notoriously
+# fiddly to pip-install because it wraps the native PortAudio library.
+# Install it per-OS instead of relying on a wheel file that only works on
+# one platform:
+#
+#   Windows : pip install pyaudio
+#   macOS   : brew install portaudio && pip install pyaudio
+#   Linux   : sudo apt install portaudio19-dev && pip install pyaudio
+#
+# (The original repo shipped a Windows-only .whl, which silently failed
+# to install on macOS/Linux — that file has been removed.)
